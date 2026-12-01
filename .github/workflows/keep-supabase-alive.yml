@@ -32,6 +32,14 @@ jobs:
           # falla a propósito para que GitHub te avise por correo.
           if [ "$code" != "200" ]; then exit 1; fi
 
+      - name: Consultar la base de PRUEBAS (QA)
+        continue-on-error: true
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-" \
+            "https://ajbwvnfojvgwonemflbp.supabase.co/rest/v1/categories?select=id&limit=1")
+          echo "Respuesta de Supabase QA: $code"
+          
       - name: Reiniciar el contador de 60 días de GitHub (re-habilitar este workflow)
         if: always()
         env:
