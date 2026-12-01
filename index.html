@@ -19,13 +19,13 @@
 <meta property="og:url" content="https://pandoraimport.com/">
 <meta property="og:title" content="Pandora Boutique | Velas LED, Luces y Candelabros en Perú">
 <meta property="og:description" content="Venta por mayor y menor de velas LED, luces, candelabros, estrellas decorativas y artículos de organización en Perú. Envíos a nivel nacional.">
-<meta property="og:image" content="https://pandoraimport.com/assets/img/og-cover.png">
+<meta property="og:image" content="https://pandoraimport.com/assets/img/og-cover.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Pandora Boutique | Velas LED, Luces y Candelabros en Perú">
 <meta name="twitter:description" content="Venta por mayor y menor de velas LED, luces, candelabros, estrellas decorativas y artículos de organización en Perú.">
-<meta name="twitter:image" content="https://pandoraimport.com/assets/img/og-cover.png">
+<meta name="twitter:image" content="https://pandoraimport.com/assets/img/og-cover.png?v=2">
 
 
 <script type="application/ld+json">
@@ -35,7 +35,7 @@
   "name": "Pandora Boutique",
   "url": "https://pandoraimport.com/",
   "logo": "https://pandoraimport.com/assets/img/logo.png",
-  "image": "https://pandoraimport.com/assets/img/og-cover.png",
+  "image": "https://pandoraimport.com/assets/img/og-cover.png?v=2",
   "description": "Venta por mayor y menor de velas LED, luces, candelabros, estrellas decorativas y artículos de organización en Perú.",
   "telephone": "+51981004005",
   "priceRange": "S/",
@@ -455,16 +455,16 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   position:fixed;inset:0;z-index:99999;
   flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:24px;
-  background:linear-gradient(135deg,var(--black),var(--teal-dark));
+  background:linear-gradient(135deg,#fff0f7,#ffd0e4);
   overflow:hidden;
 }
 .maintenance-screen.show{display:flex;}
-.maint-decor{position:absolute;border-radius:50%;background:rgba(255,255,255,.08);}
+.maint-decor{position:absolute;border-radius:50%;background:rgba(236,30,121,.10);}
 .maint-decor-1{width:340px;height:340px;top:-120px;right:-100px;}
-.maint-decor-2{width:260px;height:260px;bottom:-100px;left:-80px;background:rgba(255,255,255,.06);}
+.maint-decor-2{width:260px;height:260px;bottom:-100px;left:-80px;background:rgba(236,30,121,.08);}
 .maint-logo{width:min(320px,70vw);height:auto;margin-bottom:28px;position:relative;}
-.maint-message{color:#fff;font-size:clamp(18px,2.6vw,26px);font-weight:800;max-width:640px;line-height:1.4;position:relative;}
-.maint-sub{color:rgba(255,255,255,.85);font-size:14px;margin-top:14px;font-weight:700;letter-spacing:.02em;position:relative;}
+.maint-message{color:#000;font-size:clamp(18px,2.6vw,26px);font-weight:800;max-width:640px;line-height:1.4;position:relative;}
+.maint-sub{color:#000;font-size:14px;margin-top:14px;font-weight:700;letter-spacing:.02em;position:relative;}
 
 .page-preloader{
   position:fixed;inset:0;z-index:100000;
@@ -768,7 +768,7 @@ async function restGet(table, qs) {
 async function loadCatalog() {
   const [cats, prods, slides] = await Promise.all([
     restGet("categories", "select=*&order=sort_order.asc"),
-    restGet("products", "select=*&order=sort_order.desc"),
+    restGet("products", "select=*&order=sort_order.asc"),
     restGet("hero_slides", "select=*&order=sort_order.asc").catch(() => []),
   ]);
   CATEGORIES = cats;
