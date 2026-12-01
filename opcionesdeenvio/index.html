@@ -38,6 +38,20 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Pandora Import",
+  "url": "https://pandoraimport.com/",
+  "logo": "https://pandoraimport.com/assets/img/logo.png",
+  "sameAs": [
+    "https://www.facebook.com/pandoraboutiqueymas",
+    "https://www.instagram.com/pandoraboutiqueymas/",
+    "https://www.tiktok.com/@pandoraboutiquenovedades"
+  ]
+}
+</script>
 <style>
 
 :root{
@@ -66,7 +80,7 @@ img{max-width:100%;display:block;}
 a{text-decoration:none;color:inherit;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;}
 ul{list-style:none;}
-.container{max-width:1280px;margin:0 auto;padding:0 20px;}
+.container{width:100%;max-width:1280px;margin:0 auto;padding:0 20px;min-width:0;}
 
 
 .topbar{
@@ -269,7 +283,10 @@ nav.cat-nav{
 
 
 footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
-.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px;margin-bottom:30px;}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 0.85fr 1fr;gap:26px;margin-bottom:30px;}
+.footer-reclamos-col{display:flex;align-items:flex-start;justify-content:center;padding-top:2px;}
+.footer-reclamos-col img{max-width:150px;width:100%;height:auto;display:block;transition:opacity .15s;}
+.footer-reclamos-col a:hover img{opacity:.85;}
 .footer-grid h5{color:#e52d80;font-size:14px;margin-bottom:14px;font-weight:800;}
 .footer-grid p, .footer-grid li{font-size:13px;color:#424242;margin-bottom:9px;line-height:1.5;}
 .footer-grid li a:hover{color:#fff;}
@@ -388,7 +405,8 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   .trust-grid{grid-template-columns:repeat(2,1fr);}
   .footer-grid{grid-template-columns:1fr;}
   .section{padding:26px 0;}
-  .wa-float{bottom:74px;}
+  .wa-float{bottom:74px;width:28px;height:28px;}
+  .wa-float svg{width:15px;height:15px;}
 }
 
 
@@ -407,6 +425,9 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 .envio-card .e-icon{font-size:30px;margin-bottom:12px;}
 .envio-card h4{font-size:16px;font-weight:800;margin-bottom:8px;}
 .envio-card p{font-size:13.5px;color:var(--gray);line-height:1.6;margin-bottom:6px;}
+.envio-highlight{color:#e52d80;font-weight:800;font-size:15.5px;}
+a.envio-highlight{text-decoration:none;}
+a.envio-highlight:hover{text-decoration:underline;}
 .envio-table-wrap{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 26px;margin-bottom:36px;}
 .envio-table-wrap h3{font-size:18px;font-weight:800;margin-bottom:14px;}
 .envio-table{width:100%;border-collapse:collapse;font-size:13.5px;}
@@ -457,7 +478,7 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .35s ease,visibility 0s linear .35s;
 }
-.page-preloader img{width:min(200px,45vw);height:auto;animation:preloaderPulse 1.3s ease-in-out infinite;}
+.page-preloader img{width:min(600px,70vw);height:auto;animation:preloaderPulse 1.3s ease-in-out infinite;}
 @keyframes preloaderPulse{
   0%,100%{transform:scale(1);opacity:1;}
   50%{transform:scale(1.08);opacity:.75;}
@@ -524,25 +545,21 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
     <div class="envio-sub">Cómo recibir tus productos de Pandora Boutique, estés donde estés.</div>
   </div>
 
-  <div class="envio-draft-note">
-    📝 <strong>Nota:</strong> esta página es un borrador inicial con las modalidades de envío más comunes para este tipo de negocio en Perú. Escríbenos si necesitas ajustar zonas, costos exactos o tiempos de entrega según cómo trabajes realmente.
-  </div>
-
   <div class="envio-grid">
     <div class="envio-card">
       <div class="e-icon">🏬</div>
       <h4>Recojo en tienda</h4>
-      <p>Coordina por WhatsApp el día y la hora, y recoge tu pedido sin costo de envío.</p>
+      <p>Recoge tu pedido en nuestro almacén, <span class="envio-highlight">CERCA al Real Plaza Puruchuco - Ate y a 5 minutos del Estadio Monumental</span>. <a href="#" id="recojoWhatsapp" target="_blank" rel="noopener">Coordina aquí</a> el día y la hora por WhatsApp.</p>
     </div>
     <div class="envio-card">
       <div class="e-icon">🛵</div>
       <h4>Delivery en Lima</h4>
-      <p>Entrega a domicilio dentro de Lima Metropolitana. El costo varía según el distrito y se confirma antes de pagar.</p>
+      <p>Delivery motorizado <span class="envio-highlight" style="font-size:17.5px;">casi a todos los distritos de Lima por S/10</span>. En algunos distritos el costo puede variar: Ventanilla, Huaycán, Chosica, Lurín, M. Cáceres, Lurigancho, José Gálvez, Musa. <a class="envio-highlight" href="#" id="otrasZonasWhatsapp" target="_blank" rel="noopener">Otras zonas consulta aquí</a></p>
     </div>
     <div class="envio-card">
       <div class="e-icon">📦</div>
       <h4>Envío a nivel nacional</h4>
-      <p>Enviamos a todo el Perú mediante agencia de transporte (courier). El costo del envío lo asume el cliente y se coordina el punto de entrega más cercano.</p>
+      <p><span class="envio-highlight">Enviamos a todo el Perú mediante Shalom</span>. Si solicitas que se deje en agencia, tiene un costo adicional de S/2 (usted paga directamente a Shalom el costo que corresponda al recibirlo).</p>
     </div>
   </div>
 
@@ -551,9 +568,9 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
     <table class="envio-table">
       <thead><tr><th>Modalidad</th><th>Cobertura</th><th>Tiempo estimado</th></tr></thead>
       <tbody>
-        <tr><td>Recojo en tienda</td><td>Lima</td><td>Mismo día (con cita previa)</td></tr>
-        <tr><td>Delivery local</td><td>Lima Metropolitana</td><td>24 - 48 horas</td></tr>
-        <tr><td>Envío nacional (courier)</td><td>Todo el Perú</td><td>2 - 5 días hábiles según destino</td></tr>
+        <tr><td>Recojo en tienda</td><td>Lima</td><td>Mismo día (con cita previa, coordinar con nuestra asesora)</td></tr>
+        <tr><td>Delivery local</td><td>Lima Metropolitana</td><td>Mismo día si se coordina antes de las 9:00 am; si no, al día siguiente</td></tr>
+        <tr><td>Envío nacional (Shalom)</td><td>Todo el Perú</td><td>2 - 3 días hábiles</td></tr>
         <tr><td>Pedidos por mayor / por cajón</td><td>Lima y provincias</td><td>Coordinado según volumen del pedido</td></tr>
       </tbody>
     </table>
@@ -591,12 +608,18 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
         <p>📞 WhatsApp: +51 981 004 005</p>
         <p>🕒 Lun-Sáb horario de atención</p>
       </div>
+      <div class="footer-reclamos-col">
+        <a href="../libroreclamaciones/" aria-label="Libro de Reclamaciones">
+          <img src="../assets/img/libro-reclamaciones.png" alt="Libro de Reclamaciones" width="500" height="399">
+        </a>
+      </div>
       <div>
         <h5>Enlaces</h5>
         <ul>
           <li><a href="../">Inicio</a></li>
           <li><a href="../categorias/">Categorías</a></li>
           <li><a href="./">Opciones de envío</a></li>
+          <li><a href="../libroreclamaciones/">Libro de Reclamaciones</a></li>
         </ul>
         <h5 style="margin-top:14px;">Aceptamos pagos en:</h5>
         <div class="payment-row">
@@ -652,12 +675,22 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 <script>
 
 
-const STORE_NAME = "Pandora Boutique";
+const STORE_NAME = "Pandora Import";
 const WHATSAPP_NUMBER = "51981004005";
 
 
-const SUPABASE_URL = "https://ajbwvnfojvgwonemflbp.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-";
+// Entorno: la rama QA (Netlify "qa--..."), las vistas previas de pull request y localhost usan la base de
+// PRUEBAS; cualquier otra dirección (pandoraimport.com, etc.) usa la base de PRODUCCIÓN. Así el mismo código
+// sirve para las dos ramas y un pull request de qa a main nunca cambia a qué base apunta producción.
+const IS_QA_ENV = /^(qa--|deploy-preview-\d+--)/.test(location.hostname) || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const SUPABASE_URL = IS_QA_ENV ? "https://ajbwvnfojvgwonemflbp.supabase.co" : "https://uukwnfydriezpswnabln.supabase.co";
+const SUPABASE_ANON_KEY = IS_QA_ENV ? "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-" : "sb_publishable_TywPnO-iX4NKcJuUXBO6jQ_xorjibTI";
+if (IS_QA_ENV) document.addEventListener("DOMContentLoaded", function () {
+  var b = document.createElement("div");
+  b.textContent = "AMBIENTE QA · base de pruebas";
+  b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#111;color:#ffd400;font:700 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:6px;opacity:.9;pointer-events:none;";
+  document.body.appendChild(b);
+});
 
 let CATEGORIES = [];
 let PRODUCTS = [];
@@ -874,10 +907,14 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Boutique! Tengo una consulta sobre el envío de mi pedido.")}`;
+  const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Import! Tengo una consulta sobre el envío de mi pedido.")}`;
+  const waRecojoLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Import! Quisiera coordinar el recojo de mi pedido en tienda.")}`;
+  const waZonasLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Import! Quisiera consultar el costo de delivery para mi distrito.")}`;
   document.getElementById("waFloat").href = waLink;
   document.getElementById("bnWhatsapp").href = waLink;
   document.getElementById("ctaWhatsapp").href = waLink;
+  document.getElementById("recojoWhatsapp").href = waRecojoLink;
+  document.getElementById("otrasZonasWhatsapp").href = waZonasLink;
 
   try {
     await loadCatalog();

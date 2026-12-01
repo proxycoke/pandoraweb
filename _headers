@@ -1,0 +1,4 @@
+# Netlify: evita que Google indexe las copias de Netlify (rama qa, vistas previas y copia de main).
+# GitHub Pages ignora este archivo.
+/*
+  X-Robots-Tag: noindex, nofollow

@@ -38,6 +38,20 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Pandora Import",
+  "url": "https://pandoraimport.com/",
+  "logo": "https://pandoraimport.com/assets/img/logo.png",
+  "sameAs": [
+    "https://www.facebook.com/pandoraboutiqueymas",
+    "https://www.instagram.com/pandoraboutiqueymas/",
+    "https://www.tiktok.com/@pandoraboutiquenovedades"
+  ]
+}
+</script>
 <style>
 
 :root{
@@ -71,7 +85,7 @@ img{max-width:100%;display:block;}
 a{text-decoration:none;color:inherit;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;}
 ul{list-style:none;}
-.container{max-width:1280px;margin:0 auto;padding:0 20px;}
+.container{width:100%;max-width:1280px;margin:0 auto;padding:0 20px;min-width:0;}
 
 
 .topbar{
@@ -274,7 +288,10 @@ nav.cat-nav{
 
 
 footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
-.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px;margin-bottom:30px;}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 0.85fr 1fr;gap:26px;margin-bottom:30px;}
+.footer-reclamos-col{display:flex;align-items:flex-start;justify-content:center;padding-top:2px;}
+.footer-reclamos-col img{max-width:150px;width:100%;height:auto;display:block;transition:opacity .15s;}
+.footer-reclamos-col a:hover img{opacity:.85;}
 .footer-grid h5{color:#e52d80;font-size:14px;margin-bottom:14px;font-weight:800;}
 .footer-grid p, .footer-grid li{font-size:13px;color:#424242;margin-bottom:9px;line-height:1.5;}
 .footer-grid li a:hover{color:#fff;}
@@ -393,7 +410,8 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   .trust-grid{grid-template-columns:repeat(2,1fr);}
   .footer-grid{grid-template-columns:1fr;}
   .section{padding:26px 0;}
-  .wa-float{bottom:74px;}
+  .wa-float{bottom:74px;width:28px;height:28px;}
+  .wa-float svg{width:15px;height:15px;}
 }
 
 
@@ -485,12 +503,17 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 .info-box p{font-size:12.5px;color:var(--gray);line-height:1.4;}
 .info-box a{color:var(--teal-dark);font-weight:700;}
 .product-details{padding:10px 0 50px;border-top:1px solid var(--border);margin-top:6px;}
-.details-tabs{display:flex;gap:6px;margin:24px 0 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
-.details-tab{
-  padding:11px 18px;font-size:13.5px;font-weight:700;color:var(--gray);border-bottom:3px solid transparent;
-  margin-bottom:-1px;
+.details-tabs{
+  display:flex;gap:8px;margin:24px 0 18px;flex-wrap:nowrap;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;-ms-overflow-style:none;
 }
-.details-tab.active{color:var(--black);border-color:var(--teal);}
+.details-tabs::-webkit-scrollbar{display:none;height:0;width:0;}
+.details-tab{
+  flex:0 0 auto;white-space:nowrap;
+  padding:11px 18px;font-size:13.5px;font-weight:700;color:var(--gray);
+  border:1.5px solid var(--border);border-radius:20px;margin-bottom:0;
+}
+.details-tab.active{background:var(--teal);color:#fff;border-color:var(--teal);}
 .details-panel{display:none;}
 .details-panel.active{display:block;}
 .details-panel p{font-size:14px;line-height:1.7;color:#444;margin-bottom:12px;}
@@ -508,6 +531,50 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   .gallery{flex-direction:column-reverse;}
   .thumb-col{flex-direction:row;width:100%;overflow-x:auto;}
   .thumb{width:64px;flex-shrink:0;}
+}
+@media (max-width:680px){
+  .details-tabs{gap:8px;}
+  .details-tab{padding:9px 14px;font-size:12.5px;}
+}
+
+.similar-products{padding:6px 0 40px;}
+.similar-products h3{font-size:19px;font-weight:800;margin-bottom:18px;}
+.similar-carousel-wrap{position:relative;padding:0 42px;}
+.similar-track{
+  display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+}
+.similar-track::-webkit-scrollbar{display:none;height:0;width:0;}
+.similar-card{
+  scroll-snap-align:start;
+  flex:0 0 180px;background:#fff;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);
+  cursor:pointer;transition:box-shadow .2s,transform .2s;
+  display:block;-webkit-user-drag:none;user-select:none;
+}
+.similar-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-3px);}
+.similar-card .simg-wrap{position:relative;aspect-ratio:1/1;background:#f1f1f1;overflow:hidden;}
+.similar-card .simg-wrap img{width:100%;height:100%;object-fit:cover;}
+.similar-card .sbadge-sold{
+  position:absolute;inset:0;background:rgba(255,255,255,.72);display:flex;align-items:center;justify-content:center;
+  font-weight:800;color:var(--black);font-size:12px;letter-spacing:.5px;text-transform:uppercase;
+}
+.similar-card .sinfo{padding:10px 12px 12px;}
+.similar-card .sname{font-size:12.5px;font-weight:600;line-height:1.3;min-height:32px;display:block;margin-bottom:4px;}
+.similar-card .sprice{font-size:14.5px;font-weight:800;color:var(--green);}
+.similar-arrow{
+  position:absolute;top:calc(50% - 20px);z-index:2;
+  background:rgba(255,255,255,.92);width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);
+}
+.similar-arrow.left{left:0;}
+.similar-arrow.right{right:0;}
+.similar-arrow.is-hidden{display:none;}
+@media (max-width:680px){
+  .similar-carousel-wrap{padding:0 34px;}
+  .similar-card{flex:0 0 130px;}
+  .similar-card .sname{font-size:11.5px;min-height:28px;}
+  .similar-card .sprice{font-size:13px;}
+  .similar-arrow{width:28px;height:28px;}
 }
 
 .maintenance-screen{
@@ -537,7 +604,7 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .35s ease,visibility 0s linear .35s;
 }
-.page-preloader img{width:min(200px,45vw);height:auto;animation:preloaderPulse 1.3s ease-in-out infinite;}
+.page-preloader img{width:min(600px,70vw);height:auto;animation:preloaderPulse 1.3s ease-in-out infinite;}
 @keyframes preloaderPulse{
   0%,100%{transform:scale(1);opacity:1;}
   50%{transform:scale(1.08);opacity:.75;}
@@ -573,7 +640,7 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
     <button class="show-mobile menu-toggle-mobile" id="btnOpenCatMobile" aria-label="Abrir menú de categorías">
       <span aria-hidden="true">☰</span><span class="mt-label">Menú</span>
     </button>
-    <a href="../" id="logoHomeLink" class="logo" aria-label="Ir al inicio de Pandora Boutique">
+    <a href="/" id="logoHomeLink" class="logo" aria-label="Ir al inicio de Pandora Boutique">
       <img src="../assets/img/logo.png" width="400" height="235" alt="Pandora Boutique" class="header-logo-img">
     </a>
     <div class="search-wrap hide-mobile">
@@ -602,14 +669,14 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 <section class="container" style="margin-top:10px;">
   <div id="viewGrid">
     <div class="cat-page-header">
-      <h1 class="cat-page-title">Todas las categorías</h1>
+      <h1 class="cat-page-title" id="gridTitle">Todas las categorías</h1>
       <div class="cat-page-sub">Elige una categoría para ver todos sus productos.</div>
     </div>
     <div class="cat-grid-full" id="catGridFull"><p style="grid-column:1/-1;text-align:center;color:var(--gray);padding:30px 0;">Cargando categorías...</p></div>
   </div>
 
   <div id="viewDetail" style="display:none;">
-    <a href="./" id="backToGrid" class="back-link">← Todas las categorías</a>
+    <a href="/categorias/" id="backToGrid" class="back-link">← Todas las categorías</a>
     <div class="cat-page-header">
       <h1 class="cat-page-title" id="detailTitle">Categoría</h1>
       <div class="cat-page-sub" id="detailSub"></div>
@@ -649,12 +716,18 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
         <p>📞 WhatsApp: +51 981 004 005</p>
         <p>🕒 Lun-Sáb horario de atención</p>
       </div>
+      <div class="footer-reclamos-col">
+        <a href="/libroreclamaciones/" aria-label="Libro de Reclamaciones">
+          <img src="../assets/img/libro-reclamaciones.png" alt="Libro de Reclamaciones" width="500" height="399">
+        </a>
+      </div>
       <div>
         <h5>Enlaces</h5>
         <ul>
-          <li><a href="../">Inicio</a></li>
-          <li><a href="./">Categorías</a></li>
-          <li><a href="../opcionesdeenvio/">Opciones de envío</a></li>
+          <li><a href="/">Inicio</a></li>
+          <li><a href="/categorias/">Categorías</a></li>
+          <li><a href="/opcionesdeenvio/">Opciones de envío</a></li>
+          <li><a href="/libroreclamaciones/">Libro de Reclamaciones</a></li>
         </ul>
         <h5 style="margin-top:14px;">Aceptamos pagos en:</h5>
         <div class="payment-row">
@@ -674,7 +747,7 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 
 <nav class="bottom-nav">
   <ul>
-    <li><a href="../" class="bn-item"><span class="icon">🏠</span>Inicio</a></li>
+    <li><a href="/" class="bn-item"><span class="icon">🏠</span>Inicio</a></li>
     <li><button class="bn-item active" id="btnOpenCatMobile2"><span class="icon">📋</span>Categorías</button></li>
     <li><button class="bn-item" id="btnFocusSearchMobile"><span class="icon">🔍</span>Buscar</button></li>
     <li><button class="bn-item" id="btnOpenCartMobile"><span class="icon">🛒</span>Carrito</button></li>
@@ -711,12 +784,22 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 
 
 const BASE_PATH = "/"; 
-const STORE_NAME = "Pandora Boutique";
+const STORE_NAME = "Pandora Import";
 const WHATSAPP_NUMBER = "51981004005";
 
 
-const SUPABASE_URL = "https://ajbwvnfojvgwonemflbp.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-";
+// Entorno: la rama QA (Netlify "qa--..."), las vistas previas de pull request y localhost usan la base de
+// PRUEBAS; cualquier otra dirección (pandoraimport.com, etc.) usa la base de PRODUCCIÓN. Así el mismo código
+// sirve para las dos ramas y un pull request de qa a main nunca cambia a qué base apunta producción.
+const IS_QA_ENV = /^(qa--|deploy-preview-\d+--)/.test(location.hostname) || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const SUPABASE_URL = IS_QA_ENV ? "https://ajbwvnfojvgwonemflbp.supabase.co" : "https://uukwnfydriezpswnabln.supabase.co";
+const SUPABASE_ANON_KEY = IS_QA_ENV ? "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-" : "sb_publishable_TywPnO-iX4NKcJuUXBO6jQ_xorjibTI";
+if (IS_QA_ENV) document.addEventListener("DOMContentLoaded", function () {
+  var b = document.createElement("div");
+  b.textContent = "AMBIENTE QA · base de pruebas";
+  b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#111;color:#ffd400;font:700 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:6px;opacity:.9;pointer-events:none;";
+  document.body.appendChild(b);
+});
 
 let CATEGORIES = [];
 let catById = {};
@@ -793,6 +876,7 @@ async function loadCatalog() {
   PRODUCTS = prods.map((p) => ({
     id: p.id, name: p.name, catId: p.category_id, price: Number(p.price),
     wholesale: p.wholesale || "", sold: !!p.sold,
+    priceUnit: (typeof p.price_unit === "string" && p.price_unit.trim()) ? p.price_unit.trim() : "Unidad",
     img: p.photo_url || placeholderImage(p.category_id, p.name),
     description: p.description || "",
     specifications: Array.isArray(p.specifications) ? p.specifications : [],
@@ -834,6 +918,12 @@ function slugify(name) {
     .replace(/[^a-z0-9]+/g, "-").replace(/(^-+|-+$)/g, "") || "producto";
 }
 function productSlug(p) { return slugify(p.name) + "-" + p.id; }
+// true si es un click normal (sin ctrl/cmd/shift/alt ni botón central) — así
+// dejamos que el navegador maneje "abrir en pestaña nueva" de forma nativa
+// en vez de interceptarlo siempre con preventDefault.
+function isPlainLeftClick(e) {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
 function parseProductIdFromSlug(seg) {
   if (!seg) return null;
   const m = String(seg).match(/-(\d+)$/);
@@ -991,9 +1081,29 @@ function renderCatNav() {
   });
 }
 
+// Garantiza que en el DOM crudo solo exista un <h1> real a la vez (el de la
+// vista actualmente visible); las otras vistas usan <div> equivalente para
+// evitar múltiples <h1> simultáneos aunque estén ocultos con display:none.
+function setHeadingTag(id, asH1) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const wantTag = asH1 ? "h1" : "div";
+  if (el.tagName.toLowerCase() === wantTag) return;
+  const newEl = document.createElement(wantTag);
+  newEl.id = el.id;
+  newEl.className = el.className;
+  newEl.innerHTML = el.innerHTML;
+  if (!asH1) newEl.setAttribute("aria-hidden", "true");
+  el.replaceWith(newEl);
+}
+
 function renderGrid() {
   document.getElementById("viewGrid").style.display = "";
   document.getElementById("viewDetail").style.display = "none";
+  document.getElementById("viewProduct").style.display = "none";
+  setHeadingTag("gridTitle", true);
+  setHeadingTag("detailTitle", false);
+  document.getElementById("productDetailWrap").innerHTML = "";
   updateSeoMeta({
     title: "Categorías | Pandora Boutique",
     description: "Explora todas las categorías de Pandora Boutique: velas LED, luces, candelabros, estrellas decorativas y artículos de organización.",
@@ -1017,14 +1127,18 @@ function renderGrid() {
   grid.innerHTML = cats.map(c => {
     const count = PRODUCTS.filter(p => p.catId === c.id).length;
     return `
-    <div class="cat-card-full" data-cat="${c.id}">
+    <a href="/categorias/${c.id}" class="cat-card-full" data-cat="${c.id}">
       <div class="cat-icon-full" style="background:${c.color}">${c.icon}</div>
       <h4>${c.name}</h4>
       <div class="cat-count-label">${count} producto${count === 1 ? "" : "s"}</div>
-    </div>`;
+    </a>`;
   }).join("");
   grid.querySelectorAll(".cat-card-full").forEach(el => {
-    el.addEventListener("click", () => goToCategory(el.dataset.cat));
+    el.addEventListener("click", (e) => {
+      if (!isPlainLeftClick(e)) return;
+      e.preventDefault();
+      goToCategory(el.dataset.cat);
+    });
   });
 }
 
@@ -1032,6 +1146,11 @@ function renderDetail(slug) {
   const cat = catById[slug];
   document.getElementById("viewGrid").style.display = "none";
   document.getElementById("viewDetail").style.display = "";
+  document.getElementById("viewProduct").style.display = "none";
+  document.getElementById("backToGrid").style.display = cat ? "" : "none";
+  setHeadingTag("gridTitle", false);
+  setHeadingTag("detailTitle", true);
+  document.getElementById("productDetailWrap").innerHTML = "";
 
   if (!cat) {
     document.getElementById("detailTitle").textContent = "";
@@ -1041,7 +1160,7 @@ function renderDetail(slug) {
         <div class="nf-emoji">🔍</div>
         <h2>Oops! Esta categoría no existe.</h2>
         <p>Puede que el enlace esté mal escrito o ya no esté disponible.<br>
-        <a href="./" id="catNotFoundLink">Ver todas las categorías →</a></p>
+        <a href="/categorias/" id="catNotFoundLink">Ver todas las categorías →</a></p>
       </div>`;
     updateSeoMeta({
       title: "Categoría no encontrada | Pandora Boutique",
@@ -1082,7 +1201,7 @@ function renderDetail(slug) {
   }
 
   grid.innerHTML = list.map(p => `
-    <div class="product-card" data-id="${p.id}" style="cursor:pointer;">
+    <a href="/categorias/${slug}/${productSlug(p)}" class="product-card" data-id="${p.id}">
       <div class="product-img-wrap">
         <img src="${p.img}" alt="${escapeHtml(p.name)}">
         ${p.sold ? `<div class="badge-sold">Agotado</div>` : ""}
@@ -1098,17 +1217,19 @@ function renderDetail(slug) {
           ${p.sold ? "No disponible" : "🛒 Añadir al carrito"}
         </button>
       </div>
-    </div>`).join("");
+    </a>`).join("");
 
   grid.querySelectorAll(".product-card").forEach(card => {
     card.addEventListener("click", (e) => {
       if (e.target.closest(".add-btn")) return;
+      if (!isPlainLeftClick(e)) return;
+      e.preventDefault();
       const p = PRODUCTS.find(x => x.id === Number(card.dataset.id));
       if (p) goToProduct(slug, p);
     });
   });
   grid.querySelectorAll(".add-btn:not(:disabled)").forEach(btn => {
-    btn.addEventListener("click", (e) => { e.stopPropagation(); addToCart(Number(btn.dataset.id)); });
+    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); addToCart(Number(btn.dataset.id)); });
   });
 }
 
@@ -1118,6 +1239,8 @@ function renderProductDetail(catSlug, productParam) {
   document.getElementById("viewGrid").style.display = "none";
   document.getElementById("viewDetail").style.display = "none";
   document.getElementById("viewProduct").style.display = "";
+  setHeadingTag("gridTitle", false);
+  setHeadingTag("detailTitle", false);
 
   const productId = typeof productParam === "number" ? productParam : parseProductIdFromSlug(productParam);
   const p = PRODUCTS.find(x => x.id === productId);
@@ -1139,7 +1262,7 @@ function renderProductDetail(catSlug, productParam) {
         <div class="nf-emoji">🔍</div>
         <h2>Oops! Este producto no existe.</h2>
         <p>Puede que el enlace esté mal escrito o ya no esté disponible.<br>
-        <a href="./" id="pdBackLink">Ver todas las categorías →</a></p>
+        <a href="/categorias/" id="pdBackLink">Ver todas las categorías →</a></p>
       </div>`;
     document.getElementById("pdBackLink").addEventListener("click", goToGridView);
     return;
@@ -1193,12 +1316,12 @@ function renderProductDetail(catSlug, productParam) {
 
   wrap.innerHTML = `
     <div class="breadcrumb">
-      <a href="../" id="pdHomeLink">Inicio</a> / <a href="./" id="pdGridLink">Categorías</a> / <a href="#" id="pdCatLink">${cat ? escapeHtml(cat.name) : "Categoría"}</a> / ${escapeHtml(p.name)}
+      <a href="/" id="pdHomeLink">Inicio</a> / <a href="/categorias/" id="pdGridLink">Categorías</a> / <a href="#" id="pdCatLink">${cat ? escapeHtml(cat.name) : "Categoría"}</a> / ${escapeHtml(p.name)}
     </div>
     <div class="product-main">
       <div class="gallery">
         <div class="thumb-col" id="pdThumbCol">
-          ${images.map((img, i) => `<div class="thumb ${i === 0 ? "active" : ""}" data-img="${i}"><img src="${img}" alt=""></div>`).join("")}
+          ${images.map((img, i) => `<div class="thumb ${i === 0 ? "active" : ""}" data-img="${i}"><img src="${img}" alt="${escapeHtml(p.name)} - foto ${i + 1}"></div>`).join("")}
         </div>
         <div class="main-image-wrap"><img id="pdMainImage" src="${images[0]}" alt="${escapeHtml(p.name)}"></div>
       </div>
@@ -1207,7 +1330,7 @@ function renderProductDetail(catSlug, productParam) {
         <h1>${escapeHtml(p.name)}</h1>
         <div class="price-block">
           <span class="price-new">S/ ${p.price.toFixed(2)}</span>
-          <span class="price-unit">Unidad</span>
+          <span class="price-unit">${escapeHtml(p.priceUnit || "Unidad")}</span>
           ${p.wholesale ? `<div class="price-wholesale-wrap"><span class="price-wholesale">🛍️ Por mayor: ${escapeHtml(p.wholesale)}</span></div>` : ""}
         </div>
         ${p.sold ? `
@@ -1230,7 +1353,7 @@ function renderProductDetail(catSlug, productParam) {
           </div>
           <div class="info-box">
             <div class="ib-icon">🚚</div>
-            <div><h5>Envío a nivel nacional</h5><p>Delivery en Lima o envío por courier a todo el Perú. Costo y tiempo se confirman antes de pagar. <a href="../opcionesdeenvio/">Ver opciones de envío →</a></p></div>
+            <div><h5>Envío a nivel nacional</h5><p>Delivery en Lima o envío por courier a todo el Perú. Costo y tiempo se confirman antes de pagar. <a href="/opcionesdeenvio/">Ver opciones de envío →</a></p></div>
           </div>
         </div>
       </div>
@@ -1261,6 +1384,15 @@ function renderProductDetail(catSlug, productParam) {
           </tbody>
         </table>
       </div>` : ""}
+    </div>
+
+    <div class="similar-products" id="similarProductsSection" style="display:none;">
+      <h3>Más opciones similares</h3>
+      <div class="similar-carousel-wrap">
+        <button class="similar-arrow left" id="similarPrev" aria-label="Ver anterior"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="similar-track" id="similarTrack"></div>
+        <button class="similar-arrow right" id="similarNext" aria-label="Ver siguiente"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
     </div>
   `;
 
@@ -1302,6 +1434,123 @@ function renderProductDetail(catSlug, productParam) {
   
   document.getElementById("pdGridLink").addEventListener("click", goToGridView);
   document.getElementById("pdCatLink").addEventListener("click", (e) => { e.preventDefault(); goToCategory(p.catId); });
+
+  renderSimilarProducts(p);
+}
+
+// Carrusel "Más opciones similares": muestra el resto de productos de la
+// misma categoría que el que se está viendo. Es circular — al llegar al
+// final, "siguiente" vuelve a mostrar el primer producto, y viceversa.
+let similarCarouselState = null;
+function renderSimilarProducts(p) {
+  const section = document.getElementById("similarProductsSection");
+  const track = document.getElementById("similarTrack");
+  const prevBtn = document.getElementById("similarPrev");
+  const nextBtn = document.getElementById("similarNext");
+
+  if (similarCarouselState) {
+    window.removeEventListener("resize", similarCarouselState.onResize);
+    similarCarouselState = null;
+  }
+
+  const similar = PRODUCTS.filter(x => x.catId === p.catId && x.id !== p.id);
+
+  if (similar.length === 0) {
+    section.style.display = "none";
+    return;
+  }
+  section.style.display = "";
+
+  track.innerHTML = similar.map(sp => `
+    <a href="/categorias/${sp.catId}/${productSlug(sp)}" class="similar-card" data-id="${sp.id}">
+      <div class="simg-wrap">
+        <img src="${sp.img}" alt="${escapeHtml(sp.name)}" loading="lazy">
+        ${sp.sold ? `<div class="sbadge-sold">Agotado</div>` : ""}
+      </div>
+      <div class="sinfo">
+        <span class="sname">${escapeHtml(sp.name)}</span>
+        <span class="sprice">S/ ${sp.price.toFixed(2)}</span>
+      </div>
+    </a>`).join("");
+
+  track.querySelectorAll(".similar-card").forEach(card => {
+    card.addEventListener("click", (e) => {
+      if (!isPlainLeftClick(e)) return;
+      e.preventDefault();
+      const sp = similar.find(x => x.id === Number(card.dataset.id));
+      if (sp) goToProduct(sp.catId, sp);
+    });
+  });
+
+  // Scroll nativo (overflow-x + scroll-snap): el track es el único contenedor
+  // con scroll, así ningún card queda recortado a la mitad — cada tarjeta
+  // siempre encaja completa dentro del contenedor.
+  const SCROLL_TOLERANCE = 2;
+
+  function cardEls() {
+    return Array.from(track.querySelectorAll(".similar-card"));
+  }
+
+  function maxScrollLeft() {
+    return Math.max(0, track.scrollWidth - track.clientWidth);
+  }
+
+  function updateArrows() {
+    const hasOverflow = maxScrollLeft() > SCROLL_TOLERANCE;
+    prevBtn.classList.toggle("is-hidden", !hasOverflow);
+    nextBtn.classList.toggle("is-hidden", !hasOverflow);
+  }
+
+  // Usamos la posición real (offsetLeft) de cada tarjeta en el DOM, no una
+  // estimación aritmética — así el destino del scroll siempre coincide
+  // exactamente con el borde real de una tarjeta, incluso si el usuario hace
+  // varios clicks seguidos mientras una animación anterior sigue en curso.
+  // Esto evita que el carrusel quede a mitad de una tarjeta (recortada).
+  function currentCardIndex(cards) {
+    const scrollLeft = track.scrollLeft;
+    const max = maxScrollLeft();
+    // Casos límite explícitos: en el tope máximo de scroll, la última tarjeta
+    // casi nunca queda con su offsetLeft EXACTAMENTE en "max" (no hay más
+    // tarjetas a la derecha para llenar el resto del ancho visible), así que
+    // la búsqueda por cercanía nunca la elegiría — la fijamos a mano.
+    if (scrollLeft >= max - SCROLL_TOLERANCE) return cards.length - 1;
+    if (scrollLeft <= SCROLL_TOLERANCE) return 0;
+    let closest = 0, closestDist = Infinity;
+    cards.forEach((c, i) => {
+      const dist = Math.abs(c.offsetLeft - scrollLeft);
+      if (dist < closestDist) { closestDist = dist; closest = i; }
+    });
+    return closest;
+  }
+
+  function goToStep(delta) {
+    const cards = cardEls();
+    const max = maxScrollLeft();
+    if (cards.length <= 1 || max <= SCROLL_TOLERANCE) return;
+    const idx = currentCardIndex(cards);
+    const nextIdx = idx + delta;
+    if (nextIdx >= cards.length) {
+      // No hay más contenido: en vez de quedar vacío, vuelve al primer ítem.
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (nextIdx < 0) {
+      // Ya está en el primer ítem: es un carrusel contínuo, "anterior" lo lleva al final.
+      track.scrollTo({ left: max, behavior: "smooth" });
+    } else {
+      track.scrollTo({ left: Math.min(cards[nextIdx].offsetLeft, max), behavior: "smooth" });
+    }
+  }
+
+  prevBtn.addEventListener("click", () => goToStep(-1));
+  nextBtn.addEventListener("click", () => goToStep(1));
+
+  const onResize = () => {
+    track.scrollLeft = 0;
+    updateArrows();
+  };
+  window.addEventListener("resize", onResize);
+  similarCarouselState = { onResize };
+
+  updateArrows();
 }
 
 
@@ -1416,7 +1665,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Boutique! Quisiera más información sobre sus productos.")}`;
+  const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Import! Quisiera más información sobre sus productos.")}`;
   document.getElementById("waFloat").href = waLink;
   document.getElementById("bnWhatsapp").href = waLink;
 

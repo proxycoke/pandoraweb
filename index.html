@@ -47,6 +47,36 @@
   ]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Pandora Import",
+  "url": "https://pandoraimport.com/",
+  "logo": "https://pandoraimport.com/assets/img/logo.png",
+  "sameAs": [
+    "https://www.facebook.com/pandoraboutiqueymas",
+    "https://www.instagram.com/pandoraboutiqueymas/",
+    "https://www.tiktok.com/@pandoraboutiquenovedades"
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Pandora Import",
+  "url": "https://pandoraimport.com/",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://pandoraimport.com/?buscar={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
 <style>
 :root{
   --bg:#fff3f8;
@@ -74,7 +104,7 @@ img{max-width:100%;display:block;}
 a{text-decoration:none;color:inherit;}
 button{font-family:inherit;cursor:pointer;border:none;background:none;}
 ul{list-style:none;}
-.container{max-width:1280px;margin:0 auto;padding:0 20px;}
+.container{width:100%;max-width:1280px;margin:0 auto;padding:0 20px;min-width:0;}
 
 
 .topbar{
@@ -286,7 +316,10 @@ nav.cat-nav{
 
 
 footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
-.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:26px;margin-bottom:30px;}
+.footer-grid{display:grid;grid-template-columns:1.3fr 1fr 0.85fr 1fr;gap:26px;margin-bottom:30px;}
+.footer-reclamos-col{display:flex;align-items:flex-start;justify-content:center;padding-top:2px;}
+.footer-reclamos-col img{max-width:150px;width:100%;height:auto;display:block;transition:opacity .15s;}
+.footer-reclamos-col a:hover img{opacity:.85;}
 .footer-grid h5{color:#e52d80;font-size:14px;margin-bottom:14px;font-weight:800;}
 .footer-grid p, .footer-grid li{font-size:13px;color:#424242;margin-bottom:9px;line-height:1.5;}
 .footer-grid li a:hover{color:#fff;}
@@ -405,8 +438,12 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   .trust-grid{grid-template-columns:repeat(2,1fr);}
   .footer-grid{grid-template-columns:1fr;}
   .section{padding:26px 0;}
-  .wa-float{bottom:74px;}
+  .wa-float{bottom:74px;width:28px;height:28px;}
+  .wa-float svg{width:15px;height:15px;}
   .hero-slide .btn{padding:6px 14px;font-size:11.5px;border-radius:18px;}
+  .hero-dots{bottom:6px;gap:5px;}
+  .hero-dots button{width:6px;height:6px;}
+  .hero-dots button.active{width:16px;}
 }
 .visually-hidden{
   position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
@@ -440,7 +477,7 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
   opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .35s ease,visibility 0s linear .35s;
 }
-.page-preloader img{width:min(200px,45vw);height:auto;animation:preloaderPulse 1.3s ease-in-out infinite;}
+.page-preloader img{width:min(600px,70vw);height:auto;animation:preloaderPulse 1.3s ease-in-out infinite;}
 @keyframes preloaderPulse{
   0%,100%{transform:scale(1);opacity:1;}
   50%{transform:scale(1.08);opacity:.75;}
@@ -505,8 +542,8 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 <section class="container" style="margin-top:16px;">
   <div class="hero" id="hero">
     <div class="hero-track" id="heroTrack"></div>
-    <button class="hero-arrow left" id="heroPrev">‹</button>
-    <button class="hero-arrow right" id="heroNext">›</button>
+    <button class="hero-arrow left" id="heroPrev"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="hero-arrow right" id="heroNext"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="#111" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="hero-dots" id="heroDots"></div>
   </div>
 </section>
@@ -518,6 +555,13 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 </section>
 
 
+<section class="section container" id="productos">
+  <div class="section-title"><h3>Nuevos ingresos</h3></div>
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="product-grid" id="productGrid"><p style="grid-column:1/-1;text-align:center;color:var(--gray);padding:40px 0;">Cargando catálogo...</p></div>
+</section>
+
+
 <section class="container">
   <div class="trust-grid">
     <div class="trust-card"><div class="t-icon">🛍️</div><h4>VENTA POR MAYOR Y MENOR</h4><p>Precios especiales desde 3, 6 o 12 unidades</p></div>
@@ -525,13 +569,6 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
     <div class="trust-card"><div class="t-icon">✅</div><h4>PRODUCTOS DE CALIDAD</h4><p>Seleccionados para decorar y sorprender</p></div>
     <a class="trust-card" id="trustWhatsapp" href="#" target="_blank" rel="noopener" style="display:block;color:inherit;"><div class="t-icon">💬</div><h4>ATENCIÓN POR WHATSAPP</h4><p>Resolvemos tus dudas al instante</p></a>
   </div>
-</section>
-
-
-<section class="section container" id="productos">
-  <div class="section-title"><h3>Nuevos ingresos</h3></div>
-  <div class="filter-bar" id="filterBar"></div>
-  <div class="product-grid" id="productGrid"><p style="grid-column:1/-1;text-align:center;color:var(--gray);padding:40px 0;">Cargando catálogo...</p></div>
 </section>
 
 
@@ -571,8 +608,13 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
       <div>
         <h5>Contacto</h5>
         <p>📷 Instagram: @pandoraboutique</p>
-        <p>📞 WhatsApp: +51 981 004 005</p>
+        <p style="display:flex;align-items:center;gap:6px;"><svg viewBox="0 0 32 32" width="14" height="14" aria-hidden="true" style="flex-shrink:0;"><path fill="#25D366" d="M16.04 3C9.37 3 3.96 8.41 3.96 15.08c0 2.23.6 4.32 1.65 6.12L4 29l7.99-1.57a12.06 12.06 0 0 0 4.05.7c6.67 0 12.08-5.41 12.08-12.08S22.71 3 16.04 3z"/><path fill="#fff" d="M23.06 19.03c-.3-.15-1.78-.88-2.06-.98-.28-.1-.48-.15-.68.15-.2.3-.78.98-.96 1.18-.18.2-.35.22-.65.08-.3-.15-1.28-.47-2.44-1.5-.9-.8-1.51-1.79-1.69-2.09-.18-.3-.02-.46.13-.61.14-.14.3-.35.45-.53.15-.18.2-.3.3-.5.1-.2.05-.38-.02-.53-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.68-.51h-.58c-.2 0-.53.08-.8.38-.28.3-1.05 1.03-1.05 2.5 0 1.48 1.08 2.9 1.23 3.1.15.2 2.12 3.24 5.14 4.54.72.31 1.28.5 1.72.64.72.23 1.38.2 1.9.12.58-.09 1.78-.73 2.03-1.43.25-.7.25-1.3.18-1.43-.07-.13-.27-.2-.57-.35z"/></svg>WhatsApp: +51 981 004 005</p>
         <p>🕒 Lun-Sáb horario de atención</p>
+      </div>
+      <div class="footer-reclamos-col">
+        <a href="libroreclamaciones/" aria-label="Libro de Reclamaciones">
+          <img src="assets/img/libro-reclamaciones.png" alt="Libro de Reclamaciones" width="500" height="399">
+        </a>
       </div>
       <div>
         <h5>Enlaces</h5>
@@ -580,6 +622,7 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
           <li><a href="./" id="footerHomeLink">Inicio</a></li>
           <li><a href="categorias/">Categorías</a></li>
           <li><a href="opcionesdeenvio/">Opciones de envío</a></li>
+          <li><a href="libroreclamaciones/">Libro de Reclamaciones</a></li>
         </ul>
         <h5 style="margin-top:14px;">Aceptamos pagos en:</h5>
         <div class="payment-row">
@@ -636,13 +679,23 @@ footer{background:#f4bad7;color:#424242;padding:44px 0 20px;margin-top:20px;}
 
 
 const WHATSAPP_NUMBER = "51981004005";
-const STORE_NAME = "Pandora Boutique";
+const STORE_NAME = "Pandora Import";
 
 
 
 
-const SUPABASE_URL = "https://ajbwvnfojvgwonemflbp.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-";
+// Entorno: la rama QA (Netlify "qa--..."), las vistas previas de pull request y localhost usan la base de
+// PRUEBAS; cualquier otra dirección (pandoraimport.com, etc.) usa la base de PRODUCCIÓN. Así el mismo código
+// sirve para las dos ramas y un pull request de qa a main nunca cambia a qué base apunta producción.
+const IS_QA_ENV = /^(qa--|deploy-preview-\d+--)/.test(location.hostname) || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const SUPABASE_URL = IS_QA_ENV ? "https://ajbwvnfojvgwonemflbp.supabase.co" : "https://uukwnfydriezpswnabln.supabase.co";
+const SUPABASE_ANON_KEY = IS_QA_ENV ? "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-" : "sb_publishable_TywPnO-iX4NKcJuUXBO6jQ_xorjibTI";
+if (IS_QA_ENV) document.addEventListener("DOMContentLoaded", function () {
+  var b = document.createElement("div");
+  b.textContent = "AMBIENTE QA · base de pruebas";
+  b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#111;color:#ffd400;font:700 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:6px;opacity:.9;pointer-events:none;";
+  document.body.appendChild(b);
+});
 
 let CATEGORIES = [];
 let catById = {};
@@ -715,7 +768,7 @@ async function restGet(table, qs) {
 async function loadCatalog() {
   const [cats, prods, slides] = await Promise.all([
     restGet("categories", "select=*&order=sort_order.asc"),
-    restGet("products", "select=*&order=sort_order.asc"),
+    restGet("products", "select=*&order=sort_order.desc"),
     restGet("hero_slides", "select=*&order=sort_order.asc").catch(() => []),
   ]);
   CATEGORIES = cats;
@@ -766,6 +819,12 @@ function slugify(name) {
 }
 function productSlug(p) { return slugify(p.name) + "-" + p.id; }
 function productUrl(p) { return "categorias/" + p.catId + "/" + productSlug(p); }
+// true si es un click normal (sin ctrl/cmd/shift/alt ni botón central) — así
+// dejamos que el navegador maneje "abrir en pestaña nueva" de forma nativa
+// en vez de interceptarlo siempre con preventDefault.
+function isPlainLeftClick(e) {
+  return e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
+}
 
 
 function placeholderImage(catId, text) {
@@ -843,19 +902,23 @@ function renderCatNav() {
 function renderCatGrid() {
   const grid = document.getElementById("catGrid");
   grid.innerHTML = CATEGORIES.map(c => `
-    <div class="cat-card" data-cat="${c.id}">
+    <a href="categorias/${c.id}" class="cat-card" data-cat="${c.id}">
       <div class="cat-icon" style="background:${c.color}">${c.icon}</div>
       <span>${c.name}</span>
-    </div>`).join("");
+    </a>`).join("");
   grid.querySelectorAll(".cat-card").forEach(el => {
-    el.addEventListener("click", () => setCategory(el.dataset.cat));
+    el.addEventListener("click", (e) => {
+      if (!isPlainLeftClick(e)) return;
+      e.preventDefault();
+      setCategory(el.dataset.cat);
+    });
   });
 }
 
 
 function renderFilterBar() {
   const bar = document.getElementById("filterBar");
-  const items = [{ id: "all", name: "Todo" }, ...CATEGORIES];
+  const items = [...CATEGORIES];
   bar.innerHTML = items.map(c =>
     `<button class="filter-chip ${c.id === currentCat ? "active" : ""}" data-cat="${c.id}">${c.name}</button>`
   ).join("");
@@ -890,7 +953,7 @@ function renderProducts() {
   grid.innerHTML = list.map(p => {
     const cat = catById[p.catId];
     return `
-    <div class="product-card" data-id="${p.id}" style="cursor:pointer;">
+    <a href="${productUrl(p)}" class="product-card" data-id="${p.id}">
       <div class="product-img-wrap">
         <img src="${p.img}" alt="${escapeHtml(p.name)}">
         ${p.sold ? `<div class="badge-sold">Agotado</div>` : ""}
@@ -906,18 +969,14 @@ function renderProducts() {
           ${p.sold ? "No disponible" : "🛒 Añadir al carrito"}
         </button>
       </div>
-    </div>`;
+    </a>`;
   }).join("");
 
-  grid.querySelectorAll(".product-card").forEach(card => {
-    card.addEventListener("click", (e) => {
-      if (e.target.closest(".add-btn")) return;
-      const p = PRODUCTS.find(x => x.id === Number(card.dataset.id));
-      if (p) window.location.href = productUrl(p);
-    });
-  });
+  // La navegación al producto ya la resuelve el href nativo del <a> (incluye
+  // ctrl/cmd/click-central para abrir en pestaña nueva); solo hace falta
+  // evitar que el botón "Añadir al carrito" dispare esa navegación.
   grid.querySelectorAll(".add-btn:not(:disabled)").forEach(btn => {
-    btn.addEventListener("click", (e) => { e.stopPropagation(); addToCart(Number(btn.dataset.id)); });
+    btn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); addToCart(Number(btn.dataset.id)); });
   });
 }
 
@@ -1083,7 +1142,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Boutique! Quisiera más información sobre sus productos.")}`;
+  const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("¡Hola Pandora Import! Quisiera más información sobre sus productos.")}`;
   document.getElementById("waFloat").href = waLink;
   document.getElementById("bnWhatsapp").href = waLink;
   document.getElementById("trustWhatsapp").href = waLink;
