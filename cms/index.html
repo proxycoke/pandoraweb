@@ -687,6 +687,16 @@ button:disabled{opacity:.45;cursor:not-allowed;}
       </div>
     </div>
     <div class="field">
+      <label>Texto junto al precio (qué se vende por ese precio)</label>
+      <input type="text" id="pPriceUnit" list="priceUnitOptions" maxlength="20" placeholder="Unidad">
+      <datalist id="priceUnitOptions">
+        <option value="Unidad"></option><option value="Docena"></option><option value="Set"></option>
+        <option value="Trío"></option><option value="Dúo"></option><option value="Par"></option>
+        <option value="Pack"></option><option value="Caja"></option>
+      </datalist>
+      <p class="hint" id="pPriceUnitHint">Aparece al lado del precio en la página del producto. Elige una opción o escribe la tuya (ej: "Docena" si el precio es por 12 unidades). Si lo dejas vacío se muestra "Unidad".</p>
+    </div>
+    <div class="field">
       <label>Precio por mayor (resumen corto, se muestra como etiqueta en la tarjeta del producto)</label>
       <input type="text" id="pWholesale" placeholder="Ej: 6x S/17 · Doc. S/32 · Ciento S/200">
     </div>
@@ -896,8 +906,18 @@ button:disabled{opacity:.45;cursor:not-allowed;}
 <script>
 
 
-const SUPABASE_URL = "https://uukwnfydriezpswnabln.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_TywPnO-iX4NKcJuUXBO6jQ_xorjibTI";
+// Entorno: la rama QA (Netlify "qa--..."), las vistas previas de pull request y localhost usan la base de
+// PRUEBAS; cualquier otra dirección (pandoraimport.com, etc.) usa la base de PRODUCCIÓN. Así el mismo código
+// sirve para las dos ramas y un pull request de qa a main nunca cambia a qué base apunta producción.
+const IS_QA_ENV = /^(qa--|deploy-preview-\d+--)/.test(location.hostname) || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const SUPABASE_URL = IS_QA_ENV ? "https://ajbwvnfojvgwonemflbp.supabase.co" : "https://uukwnfydriezpswnabln.supabase.co";
+const SUPABASE_ANON_KEY = IS_QA_ENV ? "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-" : "sb_publishable_TywPnO-iX4NKcJuUXBO6jQ_xorjibTI";
+if (IS_QA_ENV) document.addEventListener("DOMContentLoaded", function () {
+  var b = document.createElement("div");
+  b.textContent = "AMBIENTE QA · base de pruebas";
+  b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#111;color:#ffd400;font:700 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:6px;opacity:.9;pointer-events:none;";
+  document.body.appendChild(b);
+});
 const PHOTOS_BUCKET = "product-photos";
 
 
@@ -913,6 +933,7 @@ let accessToken = null;
 let refreshToken = null;
 let sessionExpiresAt = 0;  
 let lastActivityAt = 0;    
+let priceUnitSupported = true;
 let editingProductId = null;   
 let editingCatId = null;       
 let editingSlideId = null;     
@@ -1234,6 +1255,8 @@ async function loadAll(){
   ]);
   categories = cats;
   products = prods;
+  // Si la columna price_unit aún no existe en la base (falta ejecutar migracion_precio_unidad.sql), el campo se desactiva.
+  priceUnitSupported = prods.length ? ('price_unit' in prods[0]) : priceUnitSupported;
   slides = slds;
   complaints = compls || [];
   pfProformas = pfRes.rows;
@@ -2778,6 +2801,11 @@ function openProductModal(id){
   document.getElementById('productError').textContent = '';
   document.getElementById('pPhotoFile').value = '';
   renderCatFilterOptions();
+  const puEl = document.getElementById('pPriceUnit');
+  puEl.disabled = !priceUnitSupported;
+  document.getElementById('pPriceUnitHint').textContent = priceUnitSupported
+    ? 'Aparece al lado del precio en la página del producto. Elige una opción o escribe la tuya (ej: "Docena" si el precio es por 12 unidades). Si lo dejas vacío se muestra "Unidad".'
+    : 'Este campo se activará cuando se ejecute el SQL migracion_precio_unidad.sql en Supabase. Mientras tanto se muestra "Unidad".';
 
   if (id == null) {
     document.getElementById('productModalTitle').textContent = 'Nuevo producto';
@@ -2785,6 +2813,7 @@ function openProductModal(id){
     document.getElementById('pCat').value = categories[0] ? categories[0].id : '';
     document.getElementById('pPrice').value = '';
     document.getElementById('pWholesale').value = '';
+    document.getElementById('pPriceUnit').value = 'Unidad';
     document.getElementById('pSold').checked = false;
     document.getElementById('pPhotoPreview').src = placeholderImage(categories[0] ? categories[0].id : '', '');
     document.getElementById('pDescription').value = '';
@@ -2798,6 +2827,7 @@ function openProductModal(id){
     document.getElementById('pCat').value = p.category_id;
     document.getElementById('pPrice').value = p.price;
     document.getElementById('pWholesale').value = p.wholesale;
+    document.getElementById('pPriceUnit').value = p.price_unit || 'Unidad';
     document.getElementById('pSold').checked = p.sold;
     document.getElementById('pPhotoPreview').src = p.photo_url || placeholderImage(p.category_id, p.name);
     document.getElementById('pDescription').value = p.description || '';
@@ -2922,6 +2952,7 @@ document.getElementById('btnSaveProduct').addEventListener('click', async () => 
   const cat = document.getElementById('pCat').value;
   const price = parseFloat(document.getElementById('pPrice').value);
   const wholesale = document.getElementById('pWholesale').value.trim();
+  const price_unit = document.getElementById('pPriceUnit').value.trim().slice(0, 20) || 'Unidad';
   const sold = document.getElementById('pSold').checked;
   const errEl = document.getElementById('productError');
   const saveBtn = document.getElementById('btnSaveProduct');
@@ -2973,10 +3004,12 @@ document.getElementById('btnSaveProduct').addEventListener('click', async () => 
     if (editingProductId == null) {
       const row = { name, category_id: cat, price, wholesale, sold, sort_order: products.length, description, specifications, wholesale_tiers, gallery_photos };
       if (photo_url) row.photo_url = photo_url;
+      if (priceUnitSupported) row.price_unit = price_unit;
       await restRequest('POST', 'products', { body: row, prefer: 'return=representation' });
     } else {
       const row = { name, category_id: cat, price, wholesale, sold, description, specifications, wholesale_tiers, gallery_photos };
       if (photo_url !== undefined) row.photo_url = photo_url;
+      if (priceUnitSupported) row.price_unit = price_unit;
       await restRequest('PATCH', 'products', { query: `?id=eq.${editingProductId}`, body: row, prefer: 'return=representation' });
     }
     closeProductModal();

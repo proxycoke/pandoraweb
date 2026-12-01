@@ -702,8 +702,18 @@ const STORE_NAME = "Pandora Import";
 const WHATSAPP_NUMBER = "51981004005";
 
 
-const SUPABASE_URL = "https://uukwnfydriezpswnabln.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_TywPnO-iX4NKcJuUXBO6jQ_xorjibTI";
+// Entorno: la rama QA (Netlify "qa--..."), las vistas previas de pull request y localhost usan la base de
+// PRUEBAS; cualquier otra dirección (pandoraimport.com, etc.) usa la base de PRODUCCIÓN. Así el mismo código
+// sirve para las dos ramas y un pull request de qa a main nunca cambia a qué base apunta producción.
+const IS_QA_ENV = /^(qa--|deploy-preview-\d+--)/.test(location.hostname) || location.hostname === "localhost" || location.hostname === "127.0.0.1";
+const SUPABASE_URL = IS_QA_ENV ? "https://ajbwvnfojvgwonemflbp.supabase.co" : "https://uukwnfydriezpswnabln.supabase.co";
+const SUPABASE_ANON_KEY = IS_QA_ENV ? "sb_publishable_6U3KTAzSb3BUqIR-Clz0uQ_atPYHrF-" : "sb_publishable_TywPnO-iX4NKcJuUXBO6jQ_xorjibTI";
+if (IS_QA_ENV) document.addEventListener("DOMContentLoaded", function () {
+  var b = document.createElement("div");
+  b.textContent = "AMBIENTE QA · base de pruebas";
+  b.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:2147483647;background:#111;color:#ffd400;font:700 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:6px;opacity:.9;pointer-events:none;";
+  document.body.appendChild(b);
+});
 
 let CATEGORIES = [];
 let PRODUCTS = [];
