@@ -309,6 +309,36 @@ button:disabled{opacity:.45;cursor:not-allowed;}
   .pf-del{grid-column:2;justify-self:end;align-self:end;}
   .pf-actions button{flex:1 1 100%;}
 }
+
+/* ---- Ordenar productos arrastrando ---- */
+.toolbar #searchInput{flex:0 1 300px;min-width:170px;}
+.reorder-banner{display:none;background:#fff0f7;border:1px solid var(--pink);color:var(--black);border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;margin:-6px 0 14px;}
+.reorder-banner-bars{font-weight:800;color:var(--pink);font-size:16px;}
+body.reorder-mode .reorder-banner{display:block;}
+body.reorder-mode #btnReorder{background:var(--pink);color:#fff;}
+body.reorder-mode #btnReorder:hover{background:var(--pink-dark);}
+body.reorder-mode #searchInput,body.reorder-mode #filterCat,body.reorder-mode #btnNewProduct{opacity:.45;pointer-events:none;}
+.product-table .col-drag{width:52px;padding:6px 4px 6px 10px;text-align:center;}
+.drag-handle{display:inline-flex;align-items:center;justify-content:center;width:40px;height:44px;padding:0;border-radius:10px;
+  background:#fff;border:1px solid var(--border);color:var(--gray);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;}
+.drag-handle svg{width:20px;height:20px;display:block;pointer-events:none;}
+.drag-handle:hover,.drag-handle:focus-visible{border-color:var(--pink);color:var(--pink);background:#fff0f7;outline:none;}
+.drag-handle:active{cursor:grabbing;}
+.product-table tr.reorder-row td{background:#fffafc;}
+.product-table tr.dragging td{background:#ffe3f0;box-shadow:0 6px 18px rgba(236,30,121,.25);}
+body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;-webkit-user-select:none;}
+.cms-toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-20px);z-index:100000;display:flex;align-items:center;gap:10px;
+  max-width:min(92vw,460px);padding:13px 20px;border-radius:12px;background:#15803d;color:#fff;font-weight:700;font-size:14.5px;
+  box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s;}
+.cms-toast.error{background:#b91c1c;}
+.cms-toast.info{background:#5b1049;}
+.cms-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s ease,transform .25s ease,visibility 0s;}
+@media (max-width:640px){
+  .toolbar #searchInput{flex:1 1 100%;max-width:none;}
+  #btnReorder,#btnReorderCancel{min-height:44px;}
+  .product-table .col-drag{width:56px;padding-left:6px;}
+}
 </style>
 </head>
 <body>
@@ -360,6 +390,8 @@ button:disabled{opacity:.45;cursor:not-allowed;}
     </div>
 
     
+    <div id="cmsToast" class="cms-toast" role="status" aria-live="polite"></div>
+
     <section id="tab-productos">
       <div class="toolbar" id="importFilterBanner" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;">
         <span style="font-size:13px;color:#92400e;">Mostrando solo los productos recién importados.</span>
@@ -368,11 +400,16 @@ button:disabled{opacity:.45;cursor:not-allowed;}
       <div class="toolbar">
         <input type="text" id="searchInput" placeholder="Buscar producto por nombre...">
         <select id="filterCat"><option value="">Todas las categorías</option></select>
+        <button class="btn-outline" id="btnReorder" type="button" title="Cambia en qué posición se ve cada producto en la web">↕ Ordenar posición</button>
+        <button class="btn-outline" id="btnReorderCancel" type="button" style="display:none;">Cancelar</button>
         <button class="btn-primary" id="btnNewProduct">+ Nuevo producto</button>
+      </div>
+      <div class="reorder-banner" id="reorderBanner" role="status">
+        <strong>Modo ordenar.</strong> Toma las barras <span class="reorder-banner-bars" aria-hidden="true">≡</span> de la izquierda y arrastra cada producto a la posición que quieras (el de arriba se ve primero en la web). Cuando termines, pulsa <strong>Guardar</strong>.
       </div>
       <table class="product-table">
         <thead>
-          <tr><th>Foto</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Por mayor</th><th>Estado</th><th></th></tr>
+          <tr><th class="col-drag" id="thDrag" style="display:none;"></th><th>Foto</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Por mayor</th><th>Estado</th><th></th></tr>
         </thead>
         <tbody id="productsBody"></tbody>
       </table>
@@ -1264,6 +1301,7 @@ async function loadAll(){
   if (settingsRows && settingsRows[0]) siteSettings = settingsRows[0];
   document.getElementById('importBox').style.display = (categories.length === 0 && products.length === 0) ? 'block' : 'none';
   renderAll();
+  applyPostReorder();
 }
 
 
@@ -2756,32 +2794,57 @@ function renderCategories(){
   }).join('') + `<button class="add-card" onclick="openCatModal(null)">+ Nueva categoría</button>`;
 }
 
-function renderProducts(){
+function productsInGlobalOrder(){
+  // Mismo criterio que usa la web: primero sort_order (menor = se ve antes) y, si empatan, por id.
+  return products.slice().sort((a, b) => (Number(a.sort_order) - Number(b.sort_order)) || (a.id - b.id));
+}
+
+function visibleProducts(){
   const search = document.getElementById('searchInput').value.trim().toLowerCase();
   const filterCat = document.getElementById('filterCat').value;
-  const body = document.getElementById('productsBody');
-  let list = products.filter(p => {
+  return productsInGlobalOrder().filter(p => {
     if (importFilterIds && !importFilterIds.includes(p.id)) return false;
     if (filterCat && p.category_id !== filterCat) return false;
     if (search && !p.name.toLowerCase().includes(search)) return false;
     return true;
   });
+}
+
+const DRAG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
+
+function renderProducts(){
+  const body = document.getElementById('productsBody');
+  let list;
+  if (reorderMode) {
+    const byId = new Map(products.map(p => [p.id, p]));
+    list = reorderIds.map(id => byId.get(id)).filter(Boolean);
+  } else {
+    list = visibleProducts();
+  }
+  document.getElementById('thDrag').style.display = reorderMode ? '' : 'none';
   document.getElementById('importFilterBanner').style.display = importFilterIds ? 'flex' : 'none';
   document.getElementById('productsEmpty').style.display = list.length ? 'none' : 'block';
   body.innerHTML = list.map(p => {
     const cat = categories.find(c => c.id === p.category_id);
     const img = p.photo_url || placeholderImage(p.category_id, p.name);
-    return `<tr>
+    const dragCell = reorderMode
+      ? `<td class="col-drag"><button type="button" class="drag-handle" aria-label="Mover ${escapeHtml(p.name)}. Usa las flechas arriba y abajo del teclado o arrastra." title="Arrastra para mover">${DRAG_ICON}</button></td>`
+      : '';
+    const actions = reorderMode
+      ? '<td class="row-actions"></td>'
+      : `<td class="row-actions">
+        <button class="btn-outline" onclick="openProductModal(${p.id})">Editar</button>
+        <button class="btn-danger" onclick="deleteProduct(${p.id})">Eliminar</button>
+      </td>`;
+    return `<tr data-id="${p.id}"${reorderMode ? ' class="reorder-row"' : ''}>
+      ${dragCell}
       <td><img class="p-thumb" src="${img}" alt=""></td>
       <td class="p-name">${escapeHtml(p.name)}</td>
       <td><span class="p-cat-tag">${cat ? cat.icon + ' ' + escapeHtml(cat.name) : '(sin categoría)'}</span></td>
       <td>S/ ${Number(p.price).toFixed(2)}</td>
       <td style="max-width:180px;font-size:12.5px;color:var(--gray);">${escapeHtml(p.wholesale || '—')}</td>
       <td>${p.sold ? '<span class="sold-badge">Agotado</span>' : '<span class="status-pill">Disponible</span>'}</td>
-      <td class="row-actions">
-        <button class="btn-outline" onclick="openProductModal(${p.id})">Editar</button>
-        <button class="btn-danger" onclick="deleteProduct(${p.id})">Eliminar</button>
-      </td>
+      ${actions}
     </tr>`;
   }).join('');
 }
@@ -2793,6 +2856,227 @@ document.getElementById('btnClearImportFilter').addEventListener('click', () => 
   renderProducts();
 });
 
+
+
+// ====================== Ordenar productos (arrastrar y soltar) ======================
+let reorderMode = false;
+let reorderIds = [];
+let reorderSaving = false;
+let reorderDirty = false;
+let toastTimer = null;
+const REORDER_FLAG = 'pb_cms_after_reorder';
+
+function showToast(message, type, ms){
+  const el = document.getElementById('cmsToast');
+  if (!el) return;
+  el.textContent = (type === 'error' ? '⚠️ ' : type === 'info' ? 'ℹ️ ' : '✅ ') + message;
+  el.className = 'cms-toast' + (type === 'error' ? ' error' : type === 'info' ? ' info' : '');
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms || 3000);
+}
+
+function setReorderUi(on){
+  reorderMode = on;
+  document.body.classList.toggle('reorder-mode', on);
+  const btn = document.getElementById('btnReorder');
+  btn.textContent = on ? '💾 Guardar' : '↕ Ordenar posición';
+  btn.title = on ? 'Guarda el nuevo orden de los productos' : 'Cambia en qué posición se ve cada producto en la web';
+  document.getElementById('btnReorderCancel').style.display = on ? '' : 'none';
+  ['searchInput', 'filterCat', 'btnNewProduct'].forEach(id => { document.getElementById(id).disabled = on; });
+}
+
+function startReorder(){
+  const list = visibleProducts();
+  if (list.length < 2) {
+    showToast('Necesitas al menos 2 productos en la lista para poder ordenarlos.', 'info');
+    return;
+  }
+  reorderIds = list.map(p => p.id);
+  reorderDirty = false;
+  setReorderUi(true);
+  renderProducts();
+  const first = document.querySelector('#productsBody .drag-handle');
+  if (first) first.scrollIntoView({ block: 'nearest' });
+}
+
+function cancelReorder(){
+  if (reorderSaving) return;
+  reorderDirty = false;
+  setReorderUi(false);
+  renderProducts();
+}
+
+function currentDomOrder(){
+  return Array.from(document.querySelectorAll('#productsBody tr[data-id]')).map(tr => Number(tr.dataset.id));
+}
+
+async function saveReorder(){
+  if (reorderSaving) return;
+  const ordered = productsInGlobalOrder();
+  const inSet = new Set(reorderIds);
+  const before = ordered.filter(p => inSet.has(p.id)).map(p => p.id);
+  if (before.length === reorderIds.length && before.every((id, i) => id === reorderIds[i])) {
+    reorderDirty = false;
+    setReorderUi(false);
+    renderProducts();
+    showToast('No hiciste cambios en el orden.', 'info');
+    return;
+  }
+  // Los productos que se ven en pantalla se reacomodan entre SUS MISMAS posiciones:
+  // los demás productos (de otras categorías o filtrados) no cambian de lugar.
+  const byId = new Map(products.map(p => [p.id, p]));
+  const queue = reorderIds.slice();
+  const newOrder = ordered.map(p => inSet.has(p.id) ? queue.shift() : p.id);
+  const values = ordered.map(p => Number(p.sort_order));
+  const distinct = values.every(Number.isFinite) && new Set(values).size === values.length;
+  const slotValues = distinct ? values : ordered.map((_, i) => i);   // si había empates, se renumera todo (0, 1, 2…)
+  const updates = [];
+  newOrder.forEach((id, i) => {
+    if (Number(byId.get(id).sort_order) !== slotValues[i]) updates.push({ id, sort_order: slotValues[i] });
+  });
+
+  reorderSaving = true;
+  const btn = document.getElementById('btnReorder');
+  btn.disabled = true;
+  btn.textContent = 'Guardando…';
+  document.getElementById('btnReorderCancel').disabled = true;
+  const failed = [];
+  let next = 0;
+  async function worker(){
+    while (next < updates.length) {
+      const u = updates[next++];
+      try {
+        const rows = await restRequest('PATCH', 'products', {
+          query: `?id=eq.${u.id}`, body: { sort_order: u.sort_order }, prefer: 'return=representation',
+        });
+        if (!Array.isArray(rows) || rows.length !== 1) throw new Error('No se actualizó el producto ' + u.id);
+      } catch (err) { failed.push({ u, err }); }
+    }
+  }
+  await Promise.all([worker(), worker(), worker(), worker()]);
+  reorderSaving = false;
+  btn.disabled = false;
+  document.getElementById('btnReorderCancel').disabled = false;
+
+  if (failed.length) {
+    console.error('Fallos al guardar el orden:', failed);
+    reorderDirty = false;
+    setReorderUi(false);
+    try { await loadAll(); } catch (e) {}
+    showToast('No se pudo guardar todo el orden (' + failed.length + ' de ' + updates.length + ' cambios fallaron). Revisa cómo quedó e inténtalo otra vez.', 'error', 6000);
+    return;
+  }
+  // Todo guardado: se recarga la página y, al volver, se muestra el aviso por 3 segundos
+  // (se conserva la categoría que se estaba ordenando).
+  try { sessionStorage.setItem(REORDER_FLAG, JSON.stringify({ cat: document.getElementById('filterCat').value, t: Date.now() })); } catch (e) {}
+  reorderDirty = false;
+  setReorderUi(false);
+  location.reload();
+}
+
+function applyPostReorder(){
+  let raw = null;
+  try { raw = sessionStorage.getItem(REORDER_FLAG); sessionStorage.removeItem(REORDER_FLAG); } catch (e) {}
+  if (!raw) return;
+  let info = null;
+  try { info = JSON.parse(raw); } catch (e) {}
+  if (!info || Date.now() - Number(info.t) > 2 * 60 * 1000) return;
+  const sel = document.getElementById('filterCat');
+  if (info.cat && Array.from(sel.options).some(o => o.value === info.cat)) { sel.value = info.cat; renderProducts(); }
+  showToast('Cambios guardados exitosamente', 'ok', 3000);
+}
+
+document.getElementById('btnReorder').addEventListener('click', () => { reorderMode ? saveReorder() : startReorder(); });
+document.getElementById('btnReorderCancel').addEventListener('click', cancelReorder);
+window.addEventListener('beforeunload', (e) => { if (reorderMode && reorderDirty && !reorderSaving) { e.preventDefault(); e.returnValue = ''; } });
+
+// --- Arrastrar con el mouse o el dedo (pointer events) y con las flechas del teclado ---
+(function initReorderDrag(){
+  const body = document.getElementById('productsBody');
+  let drag = null;
+  let rafId = 0;
+
+  function moveRowTo(row, y){
+    const rows = Array.from(body.querySelectorAll('tr[data-id]')).filter(r => r !== row);
+    for (const r of rows) {
+      const rect = r.getBoundingClientRect();
+      if (y < rect.top + rect.height / 2) {
+        if (row.nextElementSibling !== r) body.insertBefore(row, r);
+        return;
+      }
+    }
+    if (body.lastElementChild !== row) body.appendChild(row);
+  }
+
+  function autoScroll(){
+    if (!drag) return;
+    const y = drag.lastY;
+    const edge = 90;
+    if (y < edge) window.scrollBy(0, -Math.ceil((edge - y) / 6));
+    else if (y > window.innerHeight - edge) window.scrollBy(0, Math.ceil((y - (window.innerHeight - edge)) / 6));
+    moveRowTo(drag.row, y);
+    rafId = requestAnimationFrame(autoScroll);
+  }
+
+  function endDrag(e){
+    if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.pointerId)) return;
+    cancelAnimationFrame(rafId);
+    drag.row.classList.remove('dragging');
+    document.body.classList.remove('is-dragging');
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', endDrag);
+    document.removeEventListener('pointercancel', endDrag);
+    document.removeEventListener('touchmove', blockScroll);
+    const order = currentDomOrder();
+    if (order.length === reorderIds.length && order.some((id, i) => id !== reorderIds[i])) reorderDirty = true;
+    reorderIds = order;
+    drag = null;
+  }
+
+  // Al mover la fila en la tabla, el navegador suelta la "captura" del puntero; por eso se escucha en todo el documento.
+  function blockScroll(e){ if (drag && e.cancelable) e.preventDefault(); }
+
+  function onMove(e){
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    drag.lastY = e.clientY;
+    moveRowTo(drag.row, e.clientY);
+  }
+
+  body.addEventListener('pointerdown', (e) => {
+    if (!reorderMode || reorderSaving) return;
+    const handle = e.target.closest('.drag-handle');
+    if (!handle) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    const row = handle.closest('tr');
+    drag = { row, handle, pointerId: e.pointerId, lastY: e.clientY };
+    row.classList.add('dragging');
+    document.body.classList.add('is-dragging');
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', endDrag);
+    document.addEventListener('pointercancel', endDrag);
+    document.addEventListener('touchmove', blockScroll, { passive: false });
+    rafId = requestAnimationFrame(autoScroll);
+  });
+
+  body.addEventListener('keydown', (e) => {
+    if (!reorderMode || reorderSaving) return;
+    const handle = e.target.closest('.drag-handle');
+    if (!handle || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const row = handle.closest('tr');
+    if (e.key === 'ArrowUp' && row.previousElementSibling) body.insertBefore(row, row.previousElementSibling);
+    else if (e.key === 'ArrowDown' && row.nextElementSibling) body.insertBefore(row.nextElementSibling, row);
+    else return;
+    const order = currentDomOrder();
+    reorderDirty = true;
+    reorderIds = order;
+    handle.focus();
+    row.scrollIntoView({ block: 'nearest' });
+  });
+})();
 
 const productOverlay = document.getElementById('productOverlay');
 function openProductModal(id){
