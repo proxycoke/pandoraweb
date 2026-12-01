@@ -328,13 +328,27 @@ body.reorder-mode #searchInput,body.reorder-mode #filterCat,body.reorder-mode #b
 .product-table tr.dragging td{background:#ffe3f0;box-shadow:0 6px 18px rgba(236,30,121,.25);}
 body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;-webkit-user-select:none;}
 .cms-toast{position:fixed;left:50%;top:22px;transform:translate(-50%,-20px);z-index:100000;display:flex;align-items:center;gap:10px;
-  max-width:min(92vw,460px);padding:13px 20px;border-radius:12px;background:#15803d;color:#fff;font-weight:700;font-size:14.5px;
+  width:max-content;max-width:min(calc(100vw - 24px),460px);box-sizing:border-box;text-align:center;line-height:1.35;padding:13px 20px;border-radius:12px;background:#15803d;color:#fff;font-weight:700;font-size:14.5px;
   box-shadow:0 10px 30px rgba(0,0,0,.28);opacity:0;visibility:hidden;pointer-events:none;
   transition:opacity .25s ease,transform .25s ease,visibility 0s linear .25s;}
 .cms-toast.error{background:#b91c1c;}
 .cms-toast.info{background:#5b1049;}
 .cms-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s ease,transform .25s ease,visibility 0s;}
+@media (max-width:900px){
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  /* Barra fija abajo para guardar sin tener que subir hasta el botón de arriba */
+  body.reorder-mode .reorder-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:9000;gap:10px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -4px 16px rgba(91,16,73,.2);}
+  .reorder-bar button{flex:1;min-height:46px;font-size:15px;}
+  body.reorder-mode .container{padding-bottom:120px;}
+  /* La insignia de QA sube para no tapar los botones de la barra */
+  body.reorder-mode > div[style*="2147483647"]{bottom:78px !important;}
+}
+.reorder-bar{display:none;}
 @media (max-width:640px){
+  /* Al ordenar en celular solo se muestran las barras, la foto y el nombre para que la fila entre en la pantalla */
+  body.reorder-mode .product-table th:nth-child(n+4),
+  body.reorder-mode .product-table td:nth-child(n+4){display:none;}
   .toolbar #searchInput{flex:1 1 100%;max-width:none;}
   #btnReorder,#btnReorderCancel{min-height:44px;}
   .product-table .col-drag{width:56px;padding-left:6px;}
@@ -391,6 +405,10 @@ body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;
 
     
     <div id="cmsToast" class="cms-toast" role="status" aria-live="polite"></div>
+    <div class="reorder-bar" id="reorderBar">
+      <button type="button" class="btn-outline" id="btnReorderCancel2">Cancelar</button>
+      <button type="button" class="btn-primary" id="btnReorderSave2">💾 Guardar</button>
+    </div>
 
     <section id="tab-productos">
       <div class="toolbar" id="importFilterBanner" style="display:none;background:#fef3c7;border:1px solid #fde68a;border-radius:8px;padding:8px 12px;">
@@ -407,12 +425,12 @@ body.is-dragging,body.is-dragging *{cursor:grabbing !important;user-select:none;
       <div class="reorder-banner" id="reorderBanner" role="status">
         <strong>Modo ordenar.</strong> Toma las barras <span class="reorder-banner-bars" aria-hidden="true">≡</span> de la izquierda y arrastra cada producto a la posición que quieras (el de arriba se ve primero en la web). Cuando termines, pulsa <strong>Guardar</strong>.
       </div>
-      <table class="product-table">
+      <div class="table-scroll"><table class="product-table">
         <thead>
           <tr><th class="col-drag" id="thDrag" style="display:none;"></th><th>Foto</th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Por mayor</th><th>Estado</th><th></th></tr>
         </thead>
         <tbody id="productsBody"></tbody>
-      </table>
+      </table></div>
       <div class="empty-msg" id="productsEmpty" style="display:none;">No hay productos que coincidan.</div>
     </section>
 
@@ -2942,6 +2960,8 @@ async function saveReorder(){
   btn.disabled = true;
   btn.textContent = 'Guardando…';
   document.getElementById('btnReorderCancel').disabled = true;
+  const sv2 = document.getElementById('btnReorderSave2'); sv2.disabled = true; sv2.textContent = 'Guardando…';
+  document.getElementById('btnReorderCancel2').disabled = true;
   const failed = [];
   let next = 0;
   async function worker(){
@@ -2959,6 +2979,8 @@ async function saveReorder(){
   reorderSaving = false;
   btn.disabled = false;
   document.getElementById('btnReorderCancel').disabled = false;
+  sv2.disabled = false; sv2.textContent = '💾 Guardar';
+  document.getElementById('btnReorderCancel2').disabled = false;
 
   if (failed.length) {
     console.error('Fallos al guardar el orden:', failed);
@@ -2990,6 +3012,8 @@ function applyPostReorder(){
 
 document.getElementById('btnReorder').addEventListener('click', () => { reorderMode ? saveReorder() : startReorder(); });
 document.getElementById('btnReorderCancel').addEventListener('click', cancelReorder);
+document.getElementById('btnReorderSave2').addEventListener('click', saveReorder);
+document.getElementById('btnReorderCancel2').addEventListener('click', cancelReorder);
 window.addEventListener('beforeunload', (e) => { if (reorderMode && reorderDirty && !reorderSaving) { e.preventDefault(); e.returnValue = ''; } });
 
 // --- Arrastrar con el mouse o el dedo (pointer events) y con las flechas del teclado ---
